@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>个人成绩查询</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>学生个人成绩查询</h2>
+        <div>
+            <a href="/student" class="btn btn-secondary me-2">学生管理</a>
+            <a href="/course" class="btn btn-secondary me-2">课程管理</a>
+            <a href="/score/add/page" class="btn btn-secondary me-2">成绩录入</a>
+            <a href="/score/stat/page" class="btn btn-secondary me-2">成绩统计</a>
+        </div>
+    </div>
+
+    <div class="input-group w-50 mb-4">
+        <input type="text" id="searchSid" class="form-control" placeholder="输入学生学号查询成绩">
+        <button class="btn btn-info" onclick="searchScore()">查询</button>
+    </div>
+
+    <table class="table table-bordered">
+        <thead class="table-dark">
+            <tr>
+                <th>学号</th>
+                <th>姓名</th>
+                <th>课程名</th>
+                <th>平时分</th>
+                <th>期末分</th>
+                <th>总评</th>
+                <th>学年</th>
+                <th>学期</th>
+            </tr>
+        </thead>
+        <tbody id="scoreTable"></tbody>
+    </table>
+
+    <script>
+        function searchScore(){
+            const sid = document.getElementById("searchSid").value.trim();
+            if(!sid){
+                alert("请输入学号");
+                return;
+            }
+            fetch(`/score/my/${sid}`)
+            .then(res=>res.json())
+            .then(data=>{
+                const t = document.getElementById("scoreTable");
+                t.innerHTML = "";
+                if(data.data.length === 0){
+                    t.innerHTML = "<tr><td colspan='8' class='text-center'>暂无成绩数据</td></tr>";
+                    return;
+                }
+                data.data.forEach(item=>{
+                    t.innerHTML += `
+                        <tr>
+                            <td>${item.student_id}</td>
+                            <td>${item.student_name}</td>
+                            <td>${item.course_name}</td>
+                            <td>${item.usual_score}</td>
+                            <td>${item.final_score}</td>
+                            <td>${item.total_score}</td>
+                            <td>${item.academic_year}</td>
+                            <td>${item.semester}</td>
+                        </tr>
+                    `
+                })
+            })
+        }
+    </script>
+</body>
+</html>
